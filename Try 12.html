@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #ffeef2;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #welcomeScreen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ff4d6d;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 9999; color: white; transition: 0.5s;
+        }
+
+        .heart { font-size: 100px; margin-bottom: 20px; animation: beat 1s infinite; }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .start-btn {
+            padding: 15px 30px; font-size: 20px; background: white; color: #ff4d6d;
+            border: none; border-radius: 50px; font-weight: bold;
+        }
+
+        #mainContent { display: none; width: 100%; height: 100%; position: relative; }
+
+        img { width: 220px; border-radius: 20px; margin-top: 50px; }
+        h1 { color: #d63384; font-size: 26px; padding: 0 20px; min-height: 80px; }
+
+        .btn-container {
+            margin-top: 20px; display: flex; align-items: center;
+            justify-content: center; gap: 15px; position: relative;
+        }
+
+        button {
+            padding: 12px 25px; font-size: 18px; font-weight: bold;
+            border-radius: 50px; border: none; cursor: pointer; transition: all 0.1s ease;
+        }
+
+        /* Yes button initial low z-index */
+        #yesBtn { background-color: #ff4d6d; color: white; z-index: 10; position: relative; }
+        
+        /* No button starts with very high z-index to stay on top */
+        #noBtn { background-color: #888; color: white; position: relative; z-index: 8000; }
+    </style>
+</head>
+<body>
+
+    <div id="welcomeScreen">
+        <div class="heart">❤️</div>
+        <h2>I have a question for you...</h2>
+        <button class="start-btn" onclick="startApp()">Open Surprise ✨</button>
+    </div>
+
+    <div id="mainContent">
+        <img id="displayImg" src="https://media4.giphy.com/media/v1.Y2lkPTZjMDliOTUyZXRhaGttaHl1czh2bjhzanRxOWoxZjRmMmRpM29tZ2o1cXR2NGZrMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/WiVvi66FqT2bpym6R8/giphy.gif" alt="Cute Minion">
+        
+        <h1 id="mainText">Will you be my valentine? ❤️</h1>
+
+        <div class="btn-container">
+            <button id="yesBtn" onclick="celebrate()">Yes</button>
+            <button id="noBtn" onclick="handleNoClick()" onmouseover="handleNoClick()">No</button>
+        </div>
+    </div>
+
+    <script>
+        let yesSize = 18;
+        let noMoveCount = 0;
+        
+        const messages = [
+            "Are you sure? 🤨", 
+            "Pakka? Soch lo.. 🙄", 
+            "Pachtao gi! 😤", 
+            "Itna gussa? 🥺",
+            "Maafi mil sakti hai? 🙏", 
+            "Ab bas bhi karo.. 😭", 
+            "Just click Yes! 😂"
+        ];
+
+        function startApp() {
+            document.getElementById('welcomeScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcomeScreen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+            }, 500);
+        }
+
+        function handleNoClick() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const mainText = document.getElementById('mainText');
+
+            noMoveCount++;
+
+            // Update Text based on clicks
+            if (noMoveCount < messages.length) {
+                mainText.innerText = messages[noMoveCount];
+            }
+
+            // Grow Yes Button
+            yesSize += 20; // Increased growth speed
+            yesBtn.style.fontSize = yesSize + "px";
+            yesBtn.style.padding = (yesSize / 1.5) + "px " + (yesSize * 1.2) + "px";
+
+            // LIMIT: 6 Clicks
+            if (noMoveCount <= 6) {
+                // Ensure No button stays on top of Yes button
+                noBtn.style.zIndex = "9000"; 
+                
+                // Random position
+                const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+                const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+                
+                noBtn.style.position = "fixed";
+                noBtn.style.left = x + "px";
+                noBtn.style.top = y + "px";
+            } else {
+                // After 6 clicks: Move to center and HIDE behind Yes button
+                noBtn.style.zIndex = "1"; // Send to bottom
+                noBtn.style.position = "fixed";
+                noBtn.style.left = "50%";
+                noBtn.style.top = "50%";
+                noBtn.style.transform = "translate(-50%, -50%)";
+                
+                // Switch z-index so Yes is now on top
+                yesBtn.style.zIndex = "8500";
+            }
+        }
+
+        function celebrate() {
+            document.body.innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+                    <h1 style="font-size: 35px; color: #ff4d6d;">Yayyy! I knew it! ❤️✨</h1>
+                    <img src="https://media3.giphy.com/media/v1.Y2lkPTZjMDliOTUyYWJ1cnZpdzNhODJ1bWo3bG03ZWR0dGhsNzBqMnNybTkzbzVycDl0eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3rgXBxX4myufzT6N2w/giphy.gif" style="width: 85%; border-radius: 20px;">
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
